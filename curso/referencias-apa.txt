@@ -1,0 +1,89 @@
+<?php require dirname(__DIR__).'/config.php'; $curso=isset($_GET['curso']); $meta=page_meta(['title'=>'Generador de referencias APA 7 gratis y en español | Eucken Tesis','description'=>'Crea referencias y citas en APA, 7.ª edición: artículos, libros, tesis y páginas web. Corrige el DOI, ordena los autores y copia el resultado.','canonical'=>BASE_URL.'/herramientas/referencias-apa.php']); require dirname(__DIR__).'/includes/header.php'; ?>
+<style>
+<?php if($curso): ?>header,footer,nav,.eucken-publicar{display:none!important}<?php endif ?>
+#ra label{display:block}#ra input,#ra select,#ra textarea{width:100%;max-width:100%;padding:12px;box-sizing:border-box;font:inherit}
+#ra small{display:block;opacity:.8;margin-top:4px}
+.ra-sal{background:#fff;color:#1b1f24;border-left:4px solid #0ED0FF;padding:12px 18px;margin:10px 0 18px;overflow-wrap:anywhere}
+#ra_ref{padding-left:54px;text-indent:-36px}
+.ra-bot{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+</style>
+<main id="contenido"><section class="soft"><div class="wrap diag">
+<?php if(!$curso): ?><div class="eyebrow">Herramienta gratuita</div><?php endif ?><h1>Generador de referencias APA 7</h1>
+<p class="intro">Completa los datos de tu fuente y obtén la referencia y sus dos formas de citarla. Lo que escribes se queda en tu navegador.</p>
+<div class="ra-bot"><button class="btn" type="button" id="ra_ej">Ver un ejemplo</button><button class="btn" type="button" id="ra_bo">Borrar</button></div>
+<form id="ra" novalidate>
+<div class="step"><label for="ra_tipo">Tipo de fuente</label><select id="ra_tipo"><option value="art">Artículo de revista</option><option value="lib">Libro</option><option value="cap">Capítulo de libro</option><option value="tes">Tesis</option><option value="web">Página web o informe en línea</option></select></div>
+<div class="step"><label for="ra_aut">Autores, uno por línea</label><textarea id="ra_aut" rows="3" placeholder="Pérez Mora, Ana Lucía&#10;Gómez, Luis"></textarea><small>Apellidos, coma y nombres. Si es una institución, escribe solo su nombre, sin coma.</small></div>
+<div class="step"><label for="ra_ano">Año</label><input id="ra_ano" placeholder="2025"><small>Si no tiene fecha, déjalo vacío.</small></div>
+<div class="step"><label for="ra_tit" id="l_tit">Título</label><input id="ra_tit"><small>Solo la primera palabra y los nombres propios llevan mayúscula.</small></div>
+<div class="step" data-t="art cap"><label for="ra_rev" id="l_rev">Nombre de la revista</label><input id="ra_rev"></div>
+<div class="step" data-t="cap"><label for="ra_edi">Editores del libro, uno por línea</label><textarea id="ra_edi" rows="2" placeholder="Ruiz, Marta"></textarea></div>
+<div class="step" data-t="art"><label for="ra_vol">Volumen</label><input id="ra_vol"></div>
+<div class="step" data-t="art"><label for="ra_num">Número</label><input id="ra_num"></div>
+<div class="step" data-t="art cap"><label for="ra_pag">Páginas</label><input id="ra_pag" placeholder="45-60"></div>
+<div class="step" data-t="lib"><label for="ra_ed">Edición, desde la segunda</label><input id="ra_ed" placeholder="2"></div>
+<div class="step" data-t="tes"><label for="ra_gra">Tipo de tesis</label><select id="ra_gra"><option>Tesis de grado</option><option>Tesis de maestría</option><option>Tesis de doctorado</option></select></div>
+<div class="step" data-t="lib cap tes web"><label for="ra_pub" id="l_pub">Editorial</label><input id="ra_pub"></div>
+<div class="step"><label for="ra_url">DOI o enlace</label><input id="ra_url" placeholder="https://doi.org/10.xxxx/xxxxx"></div>
+<button class="btn primary" type="submit">Crear referencia</button>
+</form><div id="ra_res" class="result" aria-live="polite"></div>
+</div></section>
+<?php if(!$curso): ?><section><div class="wrap diag">
+<h2>¿Cómo se arma una referencia en APA 7?</h2>
+<p>Toda referencia responde cuatro preguntas, en este orden: <strong>quién</strong> la escribió, <strong>cuándo</strong>, <strong>qué</strong> título tiene y <strong>dónde</strong> se encuentra.</p>
+<h2>Reglas que más se olvidan</h2>
+<ul><li>El DOI se escribe como enlace y una sola vez: <code>https://doi.org/10.xxxx/xxxxx</code>.</li><li>Con tres o más autores, la cita en el texto usa «et al.» desde la primera vez.</li><li>En la lista de referencias se escriben hasta 20 autores.</li><li>Varias citas juntas van en un solo paréntesis, en orden alfabético y separadas por punto y coma.</li><li>El nombre de la revista y el volumen van en cursiva; el número, no.</li><li>No se escribe «Recuperado de» antes del enlace.</li></ul>
+<h2>Preguntas frecuentes</h2>
+<h3>¿Puedo citar una referencia que me dio una IA?</h3><p>Solo si la abriste y comprobaste que existe. Las herramientas de IA pueden inventar autores, títulos y DOI con apariencia real.</p>
+<h3>¿Qué hago si no hay autor?</h3><p>Si la publicó una institución, esa es la autora. Si tampoco la hay, el título ocupa el lugar del autor.</p>
+<h3>¿Se usa «y» o «&amp;» entre autores?</h3><p>En textos en español se usa «y».</p>
+<h2>Fuente</h2><p>American Psychological Association. (2020). <em>Publication manual of the American Psychological Association</em> (7.ª ed.).</p>
+<h2>Sigue avanzando</h2><ul><li><a href="<?=BASE_URL?>/herramientas/delimitador-tema.php">Delimitador de temas</a></li><li><a href="<?=BASE_URL?>/herramientas/matriz-consistencia.php">Generador de matriz de consistencia</a></li><li><a href="<?=BASE_URL?>/guias/criterios-inclusion-exclusion-tesis.php">Criterios de inclusión y exclusión</a></li></ul>
+</div></section><?php endif ?></main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},v=function(k){return $('ra_'+k).value.trim().replace(/\s+/g,' ')},L=function(k){return $('ra_'+k).value.split('\n').map(function(x){return x.trim().replace(/\s+/g,' ')}).filter(Boolean)};
+var C=['aut','ano','tit','rev','edi','vol','num','pag','ed','pub','url'],av;
+function ini(n){return n.split(' ').filter(function(x){return !/^(de|del|la|las|los|y)$/i.test(x)}).map(function(x){return x.split('-').map(function(y){return y.charAt(0).toUpperCase()+'.'}).join('-')}).join(' ')}
+function per(a,inv){var p=a.split(',');if(p.length<2)return {ap:a.replace(/\.$/,''),t:a.replace(/\.$/,''),org:true};var ap=p[0].trim(),n=ini(p.slice(1).join(' ').trim());return {ap:ap,t:inv?n+' '+ap:ap+', '+n}}
+function une(l){var c=l.some(function(x){return !x.org});if(l.length>20)return l.slice(0,19).map(function(x){return x.t}).join(', ')+', … '+l[l.length-1].t;return l.length<2?l[0].t:l.slice(0,-1).map(function(x){return x.t}).join(', ')+(c?', y ':' y ')+l[l.length-1].t}
+function doi(u){var m=u.match(/10\.\d{4,9}\/[^\s]+/);if(m&&(/doi/i.test(u)||/^10\./.test(u))){var d='https://doi.org/'+m[0].replace(/[.,;]+$/,'');if(d!==u)av.push('Corregí el DOI: debe ser un enlace y aparecer una sola vez.');return d}if(u&&/^https?:\/\//.test(u)===false)av.push('El enlace debe empezar con https://');return u}
+function punto(s){return /[.?!…]$/.test(s)?s:s+'.'}
+function pinta(){var t=$('ra_tipo').value;document.querySelectorAll('#ra [data-t]').forEach(function(e){e.hidden=e.dataset.t.split(' ').indexOf(t)<0});$('l_rev').textContent=t==='cap'?'Título del libro':'Nombre de la revista';$('l_tit').textContent=t==='cap'?'Título del capítulo':t==='art'?'Título del artículo':'Título';$('l_pub').textContent=t==='tes'?'Universidad':t==='web'?'Nombre del sitio o institución':'Editorial'}
+function nodo(t,x,c){var e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
+function crear(){
+  av=[];var t=$('ra_tipo').value,b=$('ra_res'),au=L('aut').map(function(a){return per(a)}),y=v('ano')||'s. f.',tit=v('tit');b.textContent='';b.style.display='block';
+  if(tit===''){b.appendChild(nodo('h2','Escribe al menos el título.'));$('ra_tit').focus();return}
+  if(v('ano')&&/^\d{4}[a-z]?$/.test(v('ano'))===false)av.push('Revisa el año: debe tener cuatro cifras.');
+  if(/^\d{4}/.test(v('ano'))&&parseInt(v('ano'),10)>new Date().getFullYear()+1)av.push('El año está en el futuro. Compruébalo.');
+  if(L('aut').length===1&&/ y |;|&/.test(L('aut')[0])&&/,/.test(L('aut')[0]))av.push('Parece que hay varios autores en una línea. Escribe uno por línea.');
+  if(tit.length>12&&tit===tit.toUpperCase())av.push('El título está todo en mayúsculas. Escríbelo en minúsculas, con mayúscula inicial.');
+  if(au.length===0)av.push('Sin autor. Si la publicó una institución, escríbela como autora.');
+  au.forEach(function(a){if(a.org&&/^\S+ \S+$/.test(a.ap)&&t!=='web')av.push('«'+a.ap+'» se tomó como institución. Si es una persona, escribe «Apellido, Nombre».')});
+  var u=doi(v('url')),pg=v('pag').replace(/^(pp?\.?)\s*/i,'').replace(/\s*[-–—]\s*/,'-'),pub=v('pub').replace(/\.$/,''),R=[],add=function(x,i){R.push([x,i])};
+  var q=au.length?une(au):'',fin=function(){if(u)add(' '+u)},cur=t!=='art'&&t!=='cap';
+  if(au.length)add(punto(q)+' ('+y+'). ');
+  if(t==='art'){add(punto(tit)+' ');if(au.length===0)add('('+y+'). ');add(v('rev')||'[Revista]',1);if(v('vol')){add(', ');add(v('vol'),1)}if(v('num'))add((v('vol')?'':', ')+'('+v('num')+')');add((pg?', '+pg:'')+'.');if(v('rev')==='')av.push('Falta el nombre de la revista.');if(u==='')av.push('Busca el DOI en la página del artículo; si no tiene, usa el enlace de la revista.')}
+  if(t==='lib'){add(tit.replace(/\.$/,''),1);var e=parseInt(v('ed'),10);if(e>1)add(' ('+e+'.ª ed.)');add('. ');if(au.length===0)add('('+y+'). ');if(pub)add(pub+'.');else av.push('Falta la editorial.')}
+  if(t==='cap'){add(punto(tit)+' ');if(au.length===0)add('('+y+'). ');var ed=L('edi').map(function(a){return per(a,1)});add('En ');if(ed.length)add((ed.length<2?ed[0].t:ed.slice(0,-1).map(function(x){return x.t}).join(', ')+' y '+ed[ed.length-1].t)+(ed.length>1?' (Eds.), ':' (Ed.), '));add((v('rev')||'[Libro]').replace(/\.$/,''),1);if(pg)add(' ('+(/-/.test(pg)?'pp. ':'p. ')+pg+')');add('. ');if(pub)add(pub+'.')}
+  if(t==='tes'){add(tit.replace(/\.$/,''),1);add(' ['+$('ra_gra').value+(pub?', '+pub:'')+']. ');if(au.length===0)add('('+y+'). ');if(u===''){R.push(['',0]);av.push('Agrega el enlace del repositorio de la universidad.')}if(pub==='')av.push('Falta la universidad.')}
+  if(t==='web'){add(tit.replace(/\.$/,''),1);add('. ');if(au.length===0)add('('+y+'). ');if(pub&&(au.length!==1||au[0].ap!==pub))add(pub+'.');if(u==='')av.push('Falta el enlace de la página.')}
+  fin();
+  var r=document.createElement('p');r.id='ra_ref';r.className='ra-sal';R.forEach(function(x){if(x[1]){r.appendChild(nodo('em',x[0]))}else r.appendChild(document.createTextNode(x[0]))});r.normalize();
+  [].forEach.call(r.childNodes,function(n){if(n.nodeType===3)n.nodeValue=n.nodeValue.replace(/ {2,}/g,' ')});
+  var ap=au.map(function(a){return a.ap}),ci=ap.length===0?'«'+tit+'»':ap.length===1?ap[0]:ap.length===2?ap[0]+' y '+ap[1]:ap[0]+' et al.';
+  b.appendChild(nodo('h2','Tu referencia'));b.appendChild(r);
+  b.appendChild(nodo('h3','Cita entre paréntesis'));b.appendChild(nodo('p','('+ci+', '+y+')','ra-sal'));
+  b.appendChild(nodo('h3','Cita dentro de la frase'));b.appendChild(nodo('p',ci+' ('+y+') …','ra-sal'));
+  if(av.length){b.appendChild(nodo('h3','Revisa'));var ul=nodo('ul','','issues');av.forEach(function(x){ul.appendChild(nodo('li',x))});b.appendChild(ul)}
+  var d=nodo('div','','ra-bot'),c=nodo('button','Copiar referencia','btn primary');c.type='button';c.onclick=function(){var s=getSelection(),g=document.createRange();g.selectNodeContents(r);s.removeAllRanges();s.addRange(g);var ok=false;try{ok=document.execCommand('copy')}catch(e){}if(ok)s.removeAllRanges();c.textContent=ok?'Copiada, con cursivas':'Pulsa Ctrl+C';setTimeout(function(){c.textContent='Copiar referencia'},3000)};d.appendChild(c);
+  if(/^https?:/.test(u)){var a=nodo('a','Abrir el enlace para comprobarlo','btn');a.href=u;a.target='_blank';a.rel='noopener';d.appendChild(a)}b.appendChild(d);
+  b.appendChild(nodo('p','La herramienta da formato, pero no comprueba que la fuente exista. Ábrela siempre antes de citarla.'));b.scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('ra').addEventListener('submit',function(e){e.preventDefault();crear()});$('ra_tipo').addEventListener('change',function(){pinta();$('ra_res').style.display='none'});
+$('ra_bo').onclick=function(){C.forEach(function(k){$('ra_'+k).value=''});$('ra_res').style.display='none'};
+$('ra_ej').onclick=function(){$('ra_tipo').value='art';pinta();var e={aut:'Pérez Mora, Ana Lucía\nGómez, Luis\nTorres, Inés',ano:'2025',tit:'Hábitos de ahorro en estudiantes universitarios: un ejemplo inventado',rev:'Revista Ejemplo de Economía',edi:'',vol:'12',num:'3',pag:'45-60',ed:'',pub:'',url:'https://doi.org/https://doi.org/10.0000/ejemplo'};C.forEach(function(k){$('ra_'+k).value=e[k]});crear()};
+pinta();
+})();
+</script>
+<?php require dirname(__DIR__).'/includes/footer.php'; ?>

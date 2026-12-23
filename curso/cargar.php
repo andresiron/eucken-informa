@@ -1,5 +1,5 @@
 <?php
-// Crea el curso (oculto) con los modulos 0 y 1 en Moodle 5.1. Uso: php cargar.php RUTA_MOODLE CARPETA_MATERIALES
+// Crea el curso (oculto) en Moodle 5.1, o agrega los modulos que falten. Uso: php cargar.php RUTA_MOODLE CARPETA_MATERIALES
 define('CLI_SCRIPT', true);
 [$x, $raiz, $mat] = $argv;
 require($raiz . '/config.php');
@@ -16,28 +16,30 @@ require_once($CFG->dirroot . '/grade/grading/form/rubric/lib.php');
 \core\session\manager::set_user(get_admin());
 global $DB, $USER;
 const CORTO = 'ART-CIENTIFICO';
-if ($c = $DB->get_record('course', ['shortname' => CORTO])) { echo "El curso ya existe: {$CFG->wwwroot}/course/view.php?id={$c->id}\n"; exit(0); }
-foreach (['modulo-0.mp4', 'modulo-1.mp4', 'modulo-0.vtt', 'modulo-1.vtt', 'infografia-modulo-1.png', 'infografia-modulo-1.pdf'] as $f) if (!is_file("$mat/$f")) { echo "Falta el archivo $f\n"; exit(1); }
 $D = json_decode(file_get_contents(__DIR__ . '/contenido.json'), true);
 if (!$D) { echo "No se pudo leer el contenido\n"; exit(1); }
+foreach ($D['secciones'] as $s) foreach ($s['actividades'] as $a) foreach ($a['archivos'] ?? [] as $f) if (!is_file("$mat/$f")) { echo "Falta el archivo $f\n"; exit(1); }
 set_config('enablecompletion', 1);
 set_debugging(DEBUG_NORMAL, false);
 
-$cat = $DB->get_field('course_categories', 'id', ['idnumber' => 'eucken-cursos']) ?: core_course_category::create(['name' => 'Cursos Eucken', 'idnumber' => 'eucken-cursos', 'parent' => 0])->id;
-$curso = create_course((object)['category' => $cat, 'fullname' => 'Del problema al artículo científico', 'shortname' => CORTO, 'summary' => $D['resumen'], 'summaryformat' => FORMAT_HTML, 'format' => 'topics', 'numsections' => 1, 'enablecompletion' => 1, 'visible' => 0, 'lang' => '', 'startdate' => usergetmidnight(time()), 'enddate' => 0, 'showgrades' => 1, 'newsitems' => 0]);
-foreach ($D['secciones'] as $n => $s) course_update_section($curso, $DB->get_record('course_sections', ['course' => $curso->id, 'section' => $n]), ['name' => $s['nombre'], 'summary' => $s['resumen'], 'summaryformat' => FORMAT_HTML]);
+$curso = $DB->get_record('course', ['shortname' => CORTO]); $nuevo = !$curso; $creados = [];
+if ($nuevo) {
+    $cat = $DB->get_field('course_categories', 'id', ['idnumber' => 'eucken-cursos']) ?: core_course_category::create(['name' => 'Cursos Eucken', 'idnumber' => 'eucken-cursos', 'parent' => 0])->id;
+    $curso = create_course((object)['category' => $cat, 'fullname' => 'Del problema al artículo científico', 'shortname' => CORTO, 'summary' => $D['resumen'], 'summaryformat' => FORMAT_HTML, 'format' => 'topics', 'numsections' => count($D['secciones']) - 1, 'enablecompletion' => 1, 'visible' => 0, 'lang' => '', 'startdate' => usergetmidnight(time()), 'enddate' => 0, 'showgrades' => 1, 'newsitems' => 0]);
+} else echo "El curso ya existe: se agrega solo lo que falta\n";
+course_create_sections_if_missing($curso, array_keys($D['secciones']));
 
-$crear = function (string $tipo, int $sec, string $nombre, array $mas) use ($curso, $DB) {
+$crear = function (string $tipo, int $sec, string $nombre, array $mas) use ($curso, $DB, &$creados) {
     $m = (object)($mas + ['modulename' => $tipo, 'module' => $DB->get_field('modules', 'id', ['name' => $tipo], MUST_EXIST), 'section' => $sec, 'name' => $nombre, 'visible' => 1, 'visibleoncoursepage' => 1, 'cmidnumber' => '', 'groupmode' => 0, 'groupingid' => 0, 'intro' => '', 'introformat' => FORMAT_HTML, 'availability' => null, 'completion' => COMPLETION_TRACKING_AUTOMATIC, 'completionview' => 0, 'completionexpected' => 0, 'completionunlocked' => 1, 'tags' => []]);
-    return add_moduleinfo($m, $curso);
+    $r = add_moduleinfo($m, $curso); $creados[] = $r->coursemodule; return $r;
 };
-$pagina = function (int $sec, array $p) use ($crear, $mat, $USER, $DB) {
+$pagina = function (int $sec, array $p, ?object $cm = null) use ($crear, $mat, $USER, $DB) {
     $draft = file_get_unused_draft_itemid(); $fs = get_file_storage(); $uc = context_user::instance($USER->id);
     foreach ($p['archivos'] ?? [] as $f) $fs->create_file_from_pathname(['contextid' => $uc->id, 'component' => 'user', 'filearea' => 'draft', 'itemid' => $draft, 'filepath' => '/', 'filename' => $f], "$mat/$f");
-    $m = $crear('page', $sec, $p['nombre'], ['page' => ['itemid' => $draft, 'text' => $p['html'], 'format' => FORMAT_HTML], 'content' => $p['html'], 'contentformat' => FORMAT_HTML, 'display' => RESOURCELIB_DISPLAY_OPEN, 'printintro' => 0, 'printlastmodified' => 0, 'completionview' => 1]);
+    $m = $cm ? (object)['coursemodule' => $cm->id, 'instance' => $cm->instance] : $crear('page', $sec, $p['nombre'], ['page' => ['itemid' => $draft, 'text' => $p['html'], 'format' => FORMAT_HTML], 'content' => $p['html'], 'contentformat' => FORMAT_HTML, 'display' => RESOURCELIB_DISPLAY_OPEN, 'printintro' => 0, 'printlastmodified' => 0, 'completionview' => 1]);
     $txt = file_save_draft_area_files($draft, context_module::instance($m->coursemodule)->id, 'mod_page', 'content', 0, ['subdirs' => 0, 'maxfiles' => -1], $p['html']);
-    $DB->set_field('page', 'content', $txt, ['id' => $m->instance]);
-    echo "  pagina: {$p['nombre']}\n";
+    $DB->update_record('page', (object)['id' => $m->instance, 'content' => $txt, 'timemodified' => time()]);
+    echo $cm ? '  actualizada: ' : '  pagina: ', $p['nombre'], "\n";
 };
 $cuestionario = function (int $sec, array $q) use ($crear, $curso, $DB, $CFG) {
     $o = ['quizpassword' => '', 'timeopen' => 0, 'timeclose' => 0, 'timelimit' => 0, 'overduehandling' => 'autosubmit', 'graceperiod' => 0, 'attempts' => 3, 'grademethod' => QUIZ_GRADEHIGHEST, 'grade' => 100, 'gradepass' => 70, 'gradecat' => 0, 'questionsperpage' => 5, 'navmethod' => 'free', 'shuffleanswers' => 1, 'preferredbehaviour' => 'deferredfeedback', 'canredoquestions' => 0, 'attemptonlast' => 0, 'decimalpoints' => 0, 'questiondecimalpoints' => -1, 'showuserpicture' => 0, 'showblocks' => 0, 'subnet' => '', 'delay1' => 0, 'delay2' => 0, 'browsersecurity' => '-', 'completionusegrade' => 1, 'completionpassgrade' => 1, 'completiongradeitemnumber' => 0, 'completionattemptsexhausted' => 0, 'completionminattempts' => 0, 'feedbacktext' => [['text' => '', 'format' => FORMAT_HTML, 'itemid' => 0]], 'feedbackboundaries' => [], 'intro' => $q['intro']];
@@ -65,7 +67,8 @@ $eleccion = function (int $sec, array $c) use ($crear) {
     echo "  eleccion: {$c['nombre']}\n";
 };
 $tarea = function (int $sec, array $a) use ($crear, $DB) {
-    $m = $crear('assign', $sec, $a['nombre'], ['intro' => $a['intro'], 'alwaysshowdescription' => 1, 'submissiondrafts' => 0, 'requiresubmissionstatement' => 0, 'sendnotifications' => 1, 'sendlatenotifications' => 0, 'sendstudentnotifications' => 1, 'duedate' => 0, 'cutoffdate' => 0, 'gradingduedate' => 0, 'allowsubmissionsfromdate' => 0, 'grade' => 100, 'gradepass' => 70, 'gradecat' => 0, 'teamsubmission' => 0, 'requireallteammemberssubmit' => 0, 'teamsubmissiongroupingid' => 0, 'blindmarking' => 0, 'hidegrader' => 0, 'attemptreopenmethod' => 'untilpass', 'maxattempts' => 2, 'markingworkflow' => 0, 'markingallocation' => 0, 'markinganonymous' => 0, 'activityeditor' => ['text' => '', 'format' => FORMAT_HTML, 'itemid' => 0], 'timelimit' => 0, 'submissionattachments' => 0, 'assignsubmission_file_enabled' => 1, 'assignsubmission_file_maxfiles' => 2, 'assignsubmission_file_maxsizebytes' => 0, 'assignsubmission_file_filetypes' => '.docx,.doc,.odt,.pdf', 'assignfeedback_comments_enabled' => 1, 'assignfeedback_comments_commentinline' => 0, 'assignfeedback_file_enabled' => 1, 'completionusegrade' => 1, 'completionpassgrade' => 1, 'completiongradeitemnumber' => 0, 'completionsubmit' => 0]);
+    $m = $crear('assign', $sec, $a['nombre'], ['intro' => $a['intro'], 'alwaysshowdescription' => 1, 'submissiondrafts' => 0, 'requiresubmissionstatement' => 0, 'sendnotifications' => 1, 'sendlatenotifications' => 0, 'sendstudentnotifications' => 1, 'duedate' => 0, 'cutoffdate' => 0, 'gradingduedate' => 0, 'allowsubmissionsfromdate' => 0, 'grade' => $a['rubrica'] ? 100 : 0, 'gradepass' => $a['rubrica'] ? 70 : 0, 'gradecat' => 0, 'teamsubmission' => 0, 'requireallteammemberssubmit' => 0, 'teamsubmissiongroupingid' => 0, 'blindmarking' => 0, 'hidegrader' => 0, 'attemptreopenmethod' => 'untilpass', 'maxattempts' => $a['rubrica'] ? 2 : 1, 'markingworkflow' => 0, 'markingallocation' => 0, 'markinganonymous' => 0, 'activityeditor' => ['text' => '', 'format' => FORMAT_HTML, 'itemid' => 0], 'timelimit' => 0, 'submissionattachments' => 0, 'assignsubmission_file_enabled' => 1, 'assignsubmission_file_maxfiles' => 2, 'assignsubmission_file_maxsizebytes' => 0, 'assignsubmission_file_filetypes' => '.docx,.doc,.odt,.pdf', 'assignfeedback_comments_enabled' => 1, 'assignfeedback_comments_commentinline' => 0, 'assignfeedback_file_enabled' => 1, 'completionusegrade' => $a['rubrica'] ? 1 : 0, 'completionpassgrade' => $a['rubrica'] ? 1 : 0, 'completionsubmit' => $a['rubrica'] ? 0 : 1] + ($a['rubrica'] ? ['completiongradeitemnumber' => 0] : []));
+    if (!$a['rubrica']) { echo "  entrega: {$a['nombre']} (autoevaluacion)\n"; return; }
     $man = get_grading_manager(context_module::instance($m->coursemodule), 'mod_assign', 'submissions');
     $man->set_active_method('rubric');
     $cr = [];
@@ -74,10 +77,21 @@ $tarea = function (int $sec, array $a) use ($crear, $DB) {
     echo "  tarea: {$a['nombre']} (" . count($cr) . " criterios)\n";
 };
 try {
-    foreach ($D['secciones'] as $n => $s) { echo $s['nombre'], "\n"; foreach ($s['actividades'] as $a) ${$a['tipo']}($n, $a); }
+    $tipos = ['pagina' => 'page', 'cuestionario' => 'quiz', 'tarea' => 'assign', 'eleccion' => 'choice'];
+    foreach ($D['secciones'] as $n => $s) {
+        echo $s['nombre'], "\n";
+        $sr = $DB->get_record('course_sections', ['course' => $curso->id, 'section' => $n], '*', MUST_EXIST);
+        if ((string)$sr->name === '') course_update_section($curso, $sr, ['name' => $s['nombre'], 'summary' => $s['resumen'], 'summaryformat' => FORMAT_HTML]);
+        foreach ($s['actividades'] as $a) {
+            $cm = $DB->get_record_sql('SELECT cm.* FROM {course_modules} cm JOIN {modules} m ON m.id = cm.module JOIN {' . $tipos[$a['tipo']] . '} i ON i.id = cm.instance WHERE cm.course = ? AND m.name = ? AND i.name = ? AND cm.deletioninprogress = 0', [$curso->id, $tipos[$a['tipo']], $a['nombre']], IGNORE_MULTIPLE);
+            if (!$cm) ${$a['tipo']}($n, $a);
+            elseif (!empty($a['actualizar']) && $a['tipo'] === 'pagina') $pagina($n, $a, $cm);
+        }
+    }
     rebuild_course_cache($curso->id, true);
-    echo "CURSO CREADO (oculto): {$CFG->wwwroot}/course/view.php?id={$curso->id}\n";
+    echo $nuevo ? 'CURSO CREADO (oculto): ' : 'CURSO ACTUALIZADO: ', "{$CFG->wwwroot}/course/view.php?id={$curso->id}\n";
 } catch (Throwable $e) {
     echo 'ERROR: ', $e->getMessage(), ' ', $e->debuginfo ?? '', "\n", $e->getTraceAsString(), "\n";
-    delete_course($curso->id, false); echo "Se elimino el curso incompleto\n"; exit(1);
+    ob_start(); if ($nuevo) delete_course($curso->id, false); else foreach ($creados as $id) course_delete_module($id); ob_end_clean();
+    echo $nuevo ? "Se elimino el curso incompleto\n" : "Se retiro solo lo agregado ahora\n"; exit(1);
 }

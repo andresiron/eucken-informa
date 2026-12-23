@@ -1,0 +1,115 @@
+<?php require dirname(__DIR__).'/config.php'; $curso=isset($_GET['curso']); $meta=page_meta(['title'=>'Delimitador de temas de investigación gratis | Eucken Tesis','description'=>'Convierte una idea amplia en un tema de investigación: responde cinco preguntas y obtén un borrador de pregunta y de objetivo general.','canonical'=>BASE_URL.'/herramientas/delimitador-tema.php']); require dirname(__DIR__).'/includes/header.php'; ?>
+<style>
+<?php if($curso): ?>header,footer,nav,.eucken-publicar{display:none!important}<?php endif ?>
+#dl label{display:block}#dl input[type=text],#dl select{width:100%;padding:12px;box-sizing:border-box;font:inherit}
+#dl small{display:block;opacity:.8;margin-top:4px}
+.dl-av{color:#9a3b00;font-weight:600;margin:6px 0 0}
+.dl-emb{margin:18px 0}.dl-emb div{box-sizing:border-box;margin:0 auto 6px;padding:12px 16px;border-radius:10px;color:#0c1e31;text-align:center;overflow-wrap:anywhere;transition:opacity .3s}
+.dl-emb .vacio{opacity:.45}
+.dl-sal{background:#fff;color:#1b1f24;border-left:4px solid #0ED0FF;padding:12px 18px;margin:10px 0 18px;font-size:1.08em}
+.dl-op{display:block;margin:8px 0}.dl-bot{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+</style>
+<main id="contenido"><section class="soft"><div class="wrap diag">
+<?php if(!$curso): ?><div class="eyebrow">Herramienta gratuita</div><?php endif ?><h1>Delimitador de temas de investigación</h1>
+<p class="intro">Escribe tu idea y responde las preguntas. Verás cómo el tema se reduce hasta convertirse en algo que puedes investigar. Lo que escribes se queda en tu navegador.</p>
+<div class="dl-bot"><button class="btn" type="button" id="dl_ej">Ver un ejemplo</button><button class="btn" type="button" id="dl_bo">Borrar todo</button></div>
+<form id="dl" novalidate>
+<div class="step"><label for="dl_idea">Tu idea inicial</label><input type="text" id="dl_idea" placeholder="Las redes sociales"></div>
+<div class="step"><label for="dl_tipo">¿Qué quieres averiguar?</label><select id="dl_tipo"><option value="rel">Si dos cosas están relacionadas</option><option value="des">Cómo es o cómo ocurre algo</option><option value="com">En qué se diferencian dos grupos</option></select></div>
+<div class="step"><label for="dl_que">¿Qué aspecto vas a estudiar?</label><input type="text" id="dl_que" placeholder="el tiempo de uso de redes sociales"><small>Uno solo, con su artículo: «el», «la», «los», «las».</small><div class="dl-av" id="a_que"></div></div>
+<div class="step" id="c_con"><label for="dl_con">¿Con qué lo relacionas?</label><input type="text" id="dl_con" placeholder="el promedio de calificaciones"><div class="dl-av" id="a_con"></div></div>
+<div class="step"><label for="dl_qui" id="l_qui">¿Quiénes participan?</label><input type="text" id="dl_qui" placeholder="estudiantes de primer año de Contabilidad"><div class="dl-av" id="a_qui"></div></div>
+<div class="step" id="c_gru" hidden><label for="dl_gru">¿Cuál es el segundo grupo?</label><input type="text" id="dl_gru" placeholder="estudiantes de último año"><div class="dl-av" id="a_gru"></div></div>
+<div class="step"><label for="dl_don">¿Dónde?</label><input type="text" id="dl_don" placeholder="una universidad de Quito"><div class="dl-av" id="a_don"></div></div>
+<div class="step"><label for="dl_cua">¿Cuándo?</label><input type="text" id="dl_cua" placeholder="2027"><div class="dl-av" id="a_cua"></div></div>
+<div class="dl-emb" id="dl_emb" aria-hidden="true"></div>
+<div class="step"><strong>¿Se puede hacer?</strong>
+<label class="dl-op"><input type="checkbox" id="v_dat"> Puedo conseguir los datos sin permisos que no tengo</label>
+<label class="dl-op"><input type="checkbox" id="v_tie"> Lo puedo hacer en semanas, no en años</label>
+<label class="dl-op"><input type="checkbox" id="v_ant"> Encontré al menos cinco estudios previos</label>
+<label class="dl-op"><input type="checkbox" id="v_uti"> Puedo decir a quién le sirve, en una frase</label>
+<label class="dl-op"><input type="checkbox" id="v_eti"> Tendré el consentimiento de quienes participen, o no participan personas</label></div>
+<button class="btn primary" type="submit">Ver mi tema delimitado</button>
+</form><div id="dl_res" class="result" aria-live="polite"></div>
+</div></section>
+<?php if(!$curso): ?><section><div class="wrap diag">
+<h2>¿Qué significa delimitar un tema?</h2>
+<p>Es reducir una idea amplia hasta que puedas estudiarla con el tiempo y los datos que tienes. «Las redes sociales» es un territorio. «El tiempo de uso de redes sociales y el promedio de calificaciones de estudiantes de primer año» ya se puede medir.</p>
+<h2>Las preguntas que delimitan</h2>
+<ul><li><strong>Qué:</strong> un solo aspecto del tema.</li><li><strong>Con qué:</strong> la segunda variable, si buscas una relación.</li><li><strong>Quiénes:</strong> la población.</li><li><strong>Dónde:</strong> una institución, una ciudad o un sector.</li><li><strong>Cuándo:</strong> un año o un periodo.</li></ul>
+<h2>Tres ideas amplias, ya delimitadas</h2>
+<ul><li><strong>Teletrabajo:</strong> el gasto en transporte de los empleados de una empresa de Guayaquil, en 2026.</li><li><strong>Facturación electrónica:</strong> las dificultades de los dueños de tiendas de barrio para emitir facturas, en una parroquia, en 2027.</li><li><strong>Lectura:</strong> las diferencias en comprensión lectora entre dos grupos de sexto grado de una escuela, en 2027.</li></ul>
+<p>Son ejemplos didácticos, no resultados de estudios.</p>
+<h2>Preguntas frecuentes</h2>
+<h3>¿Un tema muy pequeño vale menos?</h3><p>No. Una pregunta pequeña y bien respondida aporta más que una enorme sin terminar.</p>
+<h3>¿Puedo estudiar causas?</h3><p>Solo si tu diseño lo permite, por ejemplo con un experimento. Una encuesta aplicada una sola vez muestra relación, no causa.</p>
+<h2>Sigue avanzando</h2>
+<ul><li><a href="<?=BASE_URL?>/guias/como-formular-problema-investigacion.php">Cómo formular el problema de investigación</a></li><li><a href="<?=BASE_URL?>/herramientas/matriz-consistencia.php">Generador de matriz de consistencia</a></li><li><a href="<?=BASE_URL?>/herramientas/calculadora-muestra.php">Calculadora de muestra</a></li></ul>
+</div></section><?php endif ?></main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},T=['idea','que','con','qui','gru','don','cua'],V=['dat','tie','ant','uti','eti'],clave='eucken_delimitador';
+var v=function(k){return $('dl_'+k).value.trim().replace(/\s+/g,' ').replace(/[.?¿]+$/,'')};
+var sin=function(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')};
+var ej={idea:'Las redes sociales',tipo:'rel',que:'el tiempo de uso de redes sociales',con:'el promedio de calificaciones',qui:'estudiantes de primer año de Contabilidad',gru:'',don:'una universidad de Quito',cua:'2027'};
+function pal(s){return s?s.split(' ').length:0}
+function avisos(){
+  var a={que:'',con:'',qui:'',gru:'',don:'',cua:''};
+  ['que','con'].forEach(function(k){var s=sin(v(k));if(s===''){return}
+    if(/\b(impacto|efectos?|influencia|causas?|consecuencias?)\b/.test(s))a[k]='Esa palabra afirma una causa. Nombra solo la variable; la relación se pregunta después.';
+    else if(pal(s.replace(/^(el|la|los|las) /,''))<2)a[k]='Todavía es amplio. ¿Qué aspecto en concreto puedes medir u observar?';
+    else if(/ (y|e) /.test(s)&&$('dl_tipo').value!=='des')a[k]='Parece que hay dos aspectos. Quédate con uno.'});
+  ['qui','gru'].forEach(function(k){var s=sin(v(k));if(s&&(/^((las|los|la) )?(personas|jovenes|gente|adultos|estudiantes|ninos|mujeres|hombres|empresas|trabajadores|ciudadanos|poblacion|usuarios|docentes)$/.test(s)||/\b(todos|todas)\b/.test(s)))a[k]='Es un grupo demasiado grande. Añade una característica: curso, oficio, edad o sector.'});
+  var d=sin(v('don'));if(/^((el|la|los) )?(mundo|latinoamerica|america latina|ecuador|peru|mexico|colombia|bolivia|chile|argentina|nicaragua|venezuela|espana|pais)$/.test(d))a.don='Un país o una región es difícil de abarcar. Prueba con una institución o una ciudad, salvo que uses datos públicos.';
+  if(v('cua')&&/\d{4}/.test(v('cua'))===false)a.cua='Escribe un año o un periodo, por ejemplo 2027.';
+  return a;
+}
+function pinta(){
+  var t=$('dl_tipo').value;$('c_con').hidden=t!=='rel';$('c_gru').hidden=t!=='com';$('l_qui').textContent=t==='com'?'¿Cuál es el primer grupo?':'¿Quiénes participan?';
+  var a=avisos();Object.keys(a).forEach(function(k){$('a_'+k).textContent=a[k]});
+  var f=[['Tu idea',v('idea')],['Qué',v('que')]];if(t==='rel')f.push(['Con qué',v('con')]);f.push(['Quiénes',t==='com'&&v('gru')?v('qui')+' y '+v('gru'):v('qui')],['Dónde y cuándo',[v('don'),v('cua')].filter(Boolean).join(', ')]);
+  var c=['#E4EBF2','#D3EEF7','#B5E5F3','#7FD8F0','#0ED0FF'],b=$('dl_emb');b.textContent='';
+  f.forEach(function(x,i){var d=document.createElement('div');d.style.width=(100-i*9)+'%';d.style.background=c[f.length===5?i:(i<2?i:i+1)];d.textContent=x[1]||x[0]+'…';if(x[1]==='')d.className='vacio';b.appendChild(d)});
+  try{var o={tipo:t};T.forEach(function(k){o[k]=$('dl_'+k).value});V.forEach(function(k){o['v_'+k]=$('v_'+k).checked});localStorage.setItem(clave,JSON.stringify(o))}catch(e){}
+}
+function pon(o){$('dl_tipo').value=o.tipo||'rel';T.forEach(function(k){$('dl_'+k).value=o[k]||''});V.forEach(function(k){$('v_'+k).checked=!!o['v_'+k]});pinta()}
+function nodo(t,x,c){var e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
+function de(s){return /^el /i.test(s)?'del '+s.slice(3):'de '+s}
+function min(s){return /^(El|La|Los|Las|Un|Una) /.test(s)?s.charAt(0).toLowerCase()+s.slice(1):s}
+function baja(s){return /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(s)?s.charAt(0).toLowerCase()+s.slice(1):s}
+function ver(){
+  var t=$('dl_tipo').value,b=$('dl_res');b.textContent='';b.style.display='block';
+  var f=['que','qui','don','cua'];if(t==='rel')f.push('con');if(t==='com')f.push('gru');
+  var fal=f.filter(function(k){return v(k)===''});
+  if(fal.length){b.appendChild(nodo('h2','Falta responder '+(fal.length===1?'una pregunta':fal.length+' preguntas')+'.'));$('dl_'+fal[0]).focus();return}
+  var q=baja(v('que')),c=baja(v('con')),g=baja(v('qui')),g2=baja(v('gru')),w=baja(v('cua')).replace(/^(en|durante) /,''),l=' '+de(min(v('don')))+(/^\d/.test(w)?', en ':', durante ')+w,tema,preg,obj;
+  if(t==='rel'){tema=q.charAt(0).toUpperCase()+q.slice(1)+' y '+c+' en '+g+l;preg='¿Qué relación existe entre '+q+' y '+c+' en '+g+l+'?';obj='Determinar la relación entre '+q+' y '+c+' en '+g+l+'.'}
+  if(t==='des'){tema=q.charAt(0).toUpperCase()+q.slice(1)+' en '+g+l;preg='¿Qué características presenta '+q+' en '+g+l+'?';if(/^(los|las) /.test(q))preg=preg.replace('presenta','presentan');obj='Describir '+q+' en '+g+l+'.'}
+  if(t==='com'){tema='Diferencias en '+q+' entre '+g+' y '+g2+l;preg='¿Qué diferencias existen en '+q+' entre '+g+' y '+g2+l+'?';obj='Comparar '+q+' entre '+g+' y '+g2+l+'.'}
+  b.appendChild(nodo('h2','Tu tema delimitado'));
+  [['Tema',tema],['Borrador de pregunta',preg],['Borrador de objetivo general',obj]].forEach(function(x){b.appendChild(nodo('h3',x[0]));b.appendChild(nodo('p',x[1],'dl-sal'))});
+  var a=avisos(),av=Object.keys(a).filter(function(k){return a[k]&&$('dl_'+k).offsetParent}).map(function(k){return a[k]});
+  if(!$('v_dat').checked)av.push('Todavía no aseguras los datos. Sin ellos no hay estudio: resuélvelo primero o cambia de tema.');
+  if(!$('v_eti').checked)av.push('Falta resolver el consentimiento de los participantes.');
+  if(!$('v_tie').checked)av.push('Revisa si alcanza el tiempo; puedes reducir la población o el periodo.');
+  if(!$('v_ant').checked)av.push('Busca estudios previos con otras palabras, también en inglés.');
+  if(!$('v_uti').checked)av.push('Escribe en una frase a quién le sirve tu estudio.');
+  b.appendChild(nodo('h3',av.length?'Antes de seguir, revisa':'Tu tema está listo para la matriz'));
+  if(av.length){var u=nodo('ul','','issues');av.forEach(function(x){u.appendChild(nodo('li',x))});b.appendChild(u)}
+  var d=nodo('div','','dl-bot'),cp=nodo('button','Copiar resultado','btn primary');cp.type='button';cp.onclick=function(){
+    var x='Tema: '+tema+'\n\nPregunta: '+preg+'\n\nObjetivo general: '+obj,h=document.createElement('textarea');h.value=x;document.body.appendChild(h);h.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}h.remove();cp.textContent=ok?'Copiado':'No se pudo copiar';setTimeout(function(){cp.textContent='Copiar resultado'},3000)};
+  var m=nodo('button','Llevar a la matriz de consistencia','btn');m.type='button';m.onclick=function(){
+    var k='eucken_matriz',o={};try{o=JSON.parse(localStorage.getItem(k))||{}}catch(e){}
+    if((o.m_pg||o.m_og)&&confirm('Ya tienes una matriz guardada. ¿Reemplazar el título, el problema y el objetivo general?')===false)return;
+    o.m_titulo=tema;o.m_pg=preg;o.m_og=obj;try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}
+    window.open('<?=BASE_URL?>/herramientas/matriz-consistencia.php','_blank')};
+  d.appendChild(cp);d.appendChild(m);b.appendChild(d);b.appendChild(nodo('p','Son borradores: léelos en voz alta y corrige lo que no suene natural.'));
+  b.scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('dl').addEventListener('submit',function(e){e.preventDefault();ver()});$('dl').addEventListener('input',pinta);$('dl').addEventListener('change',pinta);
+$('dl_ej').onclick=function(){if(T.some(function(k){return v(k)})&&confirm('El ejemplo reemplazará lo que escribiste. ¿Continuar?')===false)return;var o=JSON.parse(JSON.stringify(ej));V.forEach(function(k){o['v_'+k]=true});pon(o);ver()};
+$('dl_bo').onclick=function(){if(confirm('¿Borrar todo lo escrito?')===false)return;pon({});$('dl_res').style.display='none'};
+var g=null;try{g=JSON.parse(localStorage.getItem(clave))}catch(e){}pon(g||{});
+})();
+</script>
+<?php require dirname(__DIR__).'/includes/footer.php'; ?>

@@ -1,5 +1,5 @@
 <?php
-// Crea el curso (oculto) en Moodle 5.1, o agrega los modulos que falten. Uso: php cargar.php RUTA_MOODLE CARPETA_MATERIALES
+// Crea el curso en Moodle 5.1, o agrega los modulos que falten. Uso: php cargar.php RUTA_MOODLE CARPETA_MATERIALES
 define('CLI_SCRIPT', true);
 [$x, $raiz, $mat] = $argv;
 require($raiz . '/config.php');
@@ -18,6 +18,7 @@ global $DB, $USER;
 const CORTO = 'ART-CIENTIFICO';
 $D = json_decode(file_get_contents(__DIR__ . '/contenido.json'), true);
 if (!$D) { echo "No se pudo leer el contenido\n"; exit(1); }
+foreach (count($D['secciones']) > 10 ? ['fondo-certificado.png'] : [] as $f) if (!is_file("$mat/$f")) { echo "Falta el archivo $f\n"; exit(1); }
 foreach ($D['secciones'] as $s) foreach ($s['actividades'] as $a) foreach ($a['archivos'] ?? [] as $f) if (!is_file("$mat/$f")) { echo "Falta el archivo $f\n"; exit(1); }
 set_config('enablecompletion', 1);
 set_debugging(DEBUG_NORMAL, false);
@@ -89,7 +90,9 @@ try {
         }
     }
     rebuild_course_cache($curso->id, true);
-    echo $nuevo ? 'CURSO CREADO (oculto): ' : 'CURSO ACTUALIZADO: ', "{$CFG->wwwroot}/course/view.php?id={$curso->id}\n";
+    require __DIR__ . '/ajustes.php';
+    rebuild_course_cache($curso->id, true);
+    echo $nuevo ? 'CURSO CREADO: ' : 'CURSO ACTUALIZADO: ', "{$CFG->wwwroot}/course/view.php?id={$curso->id}\n";
 } catch (Throwable $e) {
     echo 'ERROR: ', $e->getMessage(), ' ', $e->debuginfo ?? '', "\n", $e->getTraceAsString(), "\n";
     ob_start(); if ($nuevo) delete_course($curso->id, false); else foreach ($creados as $id) course_delete_module($id); ob_end_clean();

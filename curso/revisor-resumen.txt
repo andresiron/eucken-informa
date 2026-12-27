@@ -1,0 +1,44 @@
+<?php require dirname(__DIR__).'/config.php'; $curso=isset($_GET['curso']); $meta=page_meta(['title'=>'Revisor de resumen y título de artículo gratis | Eucken Tesis','description'=>'Comprueba el resumen, el título y las palabras clave de tu artículo o tesis: cuenta palabras y detecta citas, partes que faltan y errores comunes.','canonical'=>BASE_URL.'/herramientas/revisor-resumen.php']); require dirname(__DIR__).'/includes/header.php'; ?>
+<style>
+<?php if($curso): ?>header,footer,nav,.eucken-publicar{display:none!important}<?php endif ?>
+#rr label{display:block}#rr input,#rr textarea{width:100%;max-width:100%;padding:12px;box-sizing:border-box;font:inherit}#rr small{display:block;opacity:.8;margin-top:4px}
+.rr-l{list-style:none;padding:0}.rr-l li{background:#fff;color:#1b1f24;border-left:5px solid #1F6B2C;padding:10px 16px;margin:8px 0}.rr-l li.no{border-color:#B04A00}.rr-l b{display:inline-block;min-width:76px}
+</style>
+<main id="contenido"><section class="soft"><div class="wrap diag">
+<?php if(!$curso): ?><div class="eyebrow">Herramienta gratuita</div><?php endif ?><h1>Revisor de título y resumen</h1>
+<p class="intro">Pega tu título, tu resumen y tus palabras clave. Comprueba la extensión y los errores más comunes. Lo que escribes no sale de tu navegador.</p>
+<form id="rr" novalidate>
+<div class="step"><label for="rr_t">Título</label><input id="rr_t"></div>
+<div class="step"><label for="rr_r">Resumen</label><textarea id="rr_r" rows="9"></textarea><small id="rr_c">0 palabras</small></div>
+<div class="step"><label for="rr_k">Palabras clave, separadas por comas</label><input id="rr_k"></div>
+<button class="btn primary" type="submit">Revisar</button></form>
+<div id="rr_res" class="result" aria-live="polite"></div></div></section>
+<?php if(!$curso): ?><section><div class="wrap diag">
+<h2>¿Qué debe tener un resumen?</h2><p>Cinco partes, en un solo párrafo: contexto, objetivo, método, resultado principal y conclusión. Muchas revistas piden de 150 a 250 palabras; comprueba siempre las normas de la tuya.</p>
+<h2>Ejemplo</h2><p>«El uso de redes sociales ha crecido entre los universitarios. El objetivo fue determinar la relación entre el tiempo de uso y el promedio académico. Se aplicó un cuestionario a 98 estudiantes, con diseño no experimental y transversal. Se encontró una relación negativa entre ambas variables (r = −0,31; p = 0,002). Se concluye que conviene incluir la gestión del tiempo en la tutoría de primer año». Los datos son inventados.</p><p>Muestra las cinco partes. Para alcanzar 150 palabras, habría que ampliar el método y los resultados.</p>
+<h2>Errores frecuentes</h2><ul><li>Incluir citas bibliográficas.</li><li>No decir qué se encontró.</li><li>Usar siglas sin explicar.</li><li>Repetir en las palabras clave las del título.</li></ul>
+<h2>Sigue avanzando</h2><ul><li><a href="<?=BASE_URL?>/herramientas/referencias-apa.php">Generador de referencias APA 7</a></li><li><a href="<?=BASE_URL?>/guias/convertir-tesis-en-articulo-cientifico.php">Convertir tu tesis en artículo</a></li><li><a href="<?=BASE_URL?>/herramientas/matriz-consistencia.php">Matriz de consistencia</a></li></ul>
+</div></section><?php endif ?></main>
+<script>
+(function(){
+var $=function(i){return document.getElementById('rr_'+i)},s=function(x){return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')},n=function(x){x=x.trim();return x?x.split(/\s+/).length:0};
+$('r').addEventListener('input',function(){$('c').textContent=n(this.value)+' palabras'});
+document.getElementById('rr').addEventListener('submit',function(e){e.preventDefault();
+ var t=$('t').value.trim(),r=$('r').value.trim(),k=$('k').value.split(/[,;]/).map(function(x){return x.trim().replace(/\.$/,'')}).filter(Boolean),L=[],p=function(ok,a,b){L.push([ok,ok?a:b])},b=$('res'),R=s(r);
+ if(t){var w=n(t);p(w<=20,'El título tiene '+w+' palabras.','El título tiene '+w+' palabras. Redúcelo a 20 o menos.');p(!/^(un |el )?(estudio|articulo|trabajo|investigacion) (acerca|sobre|de )/.test(s(t)),'El título va directo al tema.','El título empieza con palabras vacías. Empieza por tu variable.');if(w<6)p(false,'','El título es muy corto. ¿Nombra las variables, la población y el lugar?');if(/\b(impacto|efectos?|influencia|causas?)\b/.test(s(t)))p(false,'','El título habla de causa o efecto. Úsalo solo si tu diseño lo demuestra.')}
+ if(r){var q=n(r);p(q>=150&&q<=250,'El resumen tiene '+q+' palabras.',q<150?'El resumen tiene '+q+' palabras. Faltan '+(150-q)+' para el mínimo de 150.':'El resumen tiene '+q+' palabras. Sobran '+(q-250)+'.');
+  p(r.split(/\n\s*\n|\n/).filter(function(x){return x.trim()}).length===1,'Es un solo párrafo.','Tiene varios párrafos. Únelos en uno.');
+  p(!/\([^()]*[A-ZÁÉÍÓÚÑ][^()]*,?\s(19|20)\d{2}[a-z]?\)|[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+ (et al\. )?\((19|20)\d{2}\)/.test(r),'No tiene citas.','Parece tener una cita. El resumen no las lleva.');
+  p(/objetivo|proposito|finalidad|busca |busco /.test(R),'Menciona el objetivo.','No se ve el objetivo.');
+  p(/cuantitativ|cualitativ|encuesta|cuestionario|entrevista|muestra|diseno|metodo|revision|analiz|participantes|experiment/.test(R),'Menciona el método.','No se ve el método.');
+  p(/resultado|se encontro|se hallo|hallazgo|evidenci|se observo|se identific|muestran|mostraron/.test(R),'Menciona los resultados.','No se ven los resultados.');
+  p(/\d/.test(r),'Incluye al menos una cifra.','No tiene ninguna cifra. Agrega un dato de tus resultados.');
+  p(/conclu|sugier|recomienda|por lo tanto|se propone|implica/.test(R),'Tiene conclusión.','No se ve la conclusión.')}
+ if(k.length||r||t){p(k.length>=3&&k.length<=5,'Tiene '+k.length+' palabras clave.','Tiene '+k.length+' palabras clave. Usa de 3 a 5.');if(t&&k.length){var d=k.filter(function(x){return s(t).indexOf(s(x))>=0});p(d.length===0,'Las palabras clave no repiten el título.','Ya están en el título: '+d.join(', ')+'. Cámbialas por términos relacionados.')}}
+ b.textContent='';b.style.display='block';var h=document.createElement('h2');b.appendChild(h);if(!t&&!r){h.textContent='Escribe al menos el título o el resumen.';return}
+ var m=L.filter(function(x){return !x[0]}).length;h.textContent=m?(m===1?'Hay 1 punto por revisar':'Hay '+m+' puntos por revisar'):'No se detectaron errores comunes';
+ var u=document.createElement('ul');u.className='rr-l';L.sort(function(a,c){return a[0]-c[0]}).forEach(function(x){var l=document.createElement('li'),g=document.createElement('b');if(!x[0])l.className='no';g.textContent=x[0]?'Bien':'Revisa';l.appendChild(g);l.appendChild(document.createTextNode(x[1]));u.appendChild(l)});b.appendChild(u);
+ var f=document.createElement('p');f.textContent='Es una revisión automática: busca palabras y cuenta. No comprueba que el contenido sea correcto.';b.appendChild(f);b.scrollIntoView({behavior:'smooth',block:'start'})});
+})();
+</script>
+<?php require dirname(__DIR__).'/includes/footer.php'; ?>

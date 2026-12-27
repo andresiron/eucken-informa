@@ -18,7 +18,7 @@ global $DB, $USER;
 const CORTO = 'ART-CIENTIFICO';
 $D = json_decode(file_get_contents(__DIR__ . '/contenido.json'), true);
 if (!$D) { echo "No se pudo leer el contenido\n"; exit(1); }
-foreach (count($D['secciones']) > 10 ? ['fondo-certificado.png'] : [] as $f) if (!is_file("$mat/$f")) { echo "Falta el archivo $f\n"; exit(1); }
+foreach (count($D['secciones']) > 10 ? ['fondo-certificado-2.png'] : [] as $f) if (!is_file("$mat/$f")) { echo "Falta el archivo $f\n"; exit(1); }
 foreach ($D['secciones'] as $s) foreach ($s['actividades'] as $a) foreach ($a['archivos'] ?? [] as $f) if (!is_file("$mat/$f")) { echo "Falta el archivo $f\n"; exit(1); }
 set_config('enablecompletion', 1);
 set_debugging(DEBUG_NORMAL, false);

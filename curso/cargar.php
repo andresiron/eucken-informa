@@ -18,7 +18,7 @@ global $DB, $USER;
 const CORTO = 'ART-CIENTIFICO';
 $D = json_decode(file_get_contents(__DIR__ . '/contenido.json'), true);
 if (!$D) { echo "No se pudo leer el contenido\n"; exit(1); }
-foreach (count($D['secciones']) > 10 ? ['fondo-certificado-2.png'] : [] as $f) if (!is_file("$mat/$f")) { echo "Falta el archivo $f\n"; exit(1); }
+foreach (count($D['secciones']) > 10 ? ['fondo-certificado-3.png'] : [] as $f) if (!is_file("$mat/$f")) { echo "Falta el archivo $f\n"; exit(1); }
 foreach ($D['secciones'] as $s) foreach ($s['actividades'] as $a) foreach ($a['archivos'] ?? [] as $f) if (!is_file("$mat/$f")) { echo "Falta el archivo $f\n"; exit(1); }
 set_config('enablecompletion', 1);
 set_debugging(DEBUG_NORMAL, false);
@@ -83,6 +83,7 @@ try {
         echo $s['nombre'], "\n";
         $sr = $DB->get_record('course_sections', ['course' => $curso->id, 'section' => $n], '*', MUST_EXIST);
         if ((string)$sr->name === '') course_update_section($curso, $sr, ['name' => $s['nombre'], 'summary' => $s['resumen'], 'summaryformat' => FORMAT_HTML]);
+        elseif ($sr->summary !== $s['resumen'] && preg_replace('/\d+ hora/', '# hora', $sr->summary) === preg_replace('/\d+ hora/', '# hora', $s['resumen'])) course_update_section($curso, $sr, ['summary' => $s['resumen']]);
         foreach ($s['actividades'] as $a) {
             $cm = $DB->get_record_sql('SELECT cm.* FROM {course_modules} cm JOIN {modules} m ON m.id = cm.module JOIN {' . $tipos[$a['tipo']] . '} i ON i.id = cm.instance WHERE cm.course = ? AND m.name = ? AND i.name = ? AND cm.deletioninprogress = 0', [$curso->id, $tipos[$a['tipo']], $a['nombre']], IGNORE_MULTIPLE);
             if (!$cm) ${$a['tipo']}($n, $a);

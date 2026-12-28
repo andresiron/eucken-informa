@@ -17,11 +17,9 @@ $s = (string)file_get_contents($f);
 if (strpos($s, "'Revista Eucken', 'Tu acceso") !== false) echo "remitente: ya estaba corregido\n";
 else {
     $n = str_replace('\core_user::get_noreply_user()', "'Revista Eucken'", $s, $c);
-    $t = tempnam(sys_get_temp_dir(), 'e');
-    file_put_contents($t, $n);
-    exec(escapeshellarg(PHP_BINARY) . ' -n -l ' . escapeshellarg($t) . ' 2>&1', $x, $mal);
-    if ($c === 2 && !$mal) { file_put_contents($f, $n); echo "remitente: Revista Eucken\n"; } else echo "remitente: no se cambio ($c)\n";
-    unlink($t);
+    $bien = false;
+    try { token_get_all($n, TOKEN_PARSE); $bien = true; } catch (ParseError $e) {}
+    if ($c === 2 && $bien) { file_put_contents($f, $n); echo "remitente: Revista Eucken\n"; } else echo "remitente: no se cambio ($c)\n";
 }
 purge_all_caches();
 echo "=== PAYPHONE\n";

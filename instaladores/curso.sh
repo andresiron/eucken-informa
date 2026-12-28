@@ -1,12 +1,29 @@
 # Uso: bash curso.sh COMMIT CLAVE
 (
+. ~/.bash_profile >/dev/null 2>&1
 W=${W:-~/domains/revistaeucken.com/public_html}
 M=$W/capacitacioneseucken
 B=${B:-https://raw.githubusercontent.com/andresiron/eucken-informa/$1/curso}
 export R=~/respaldos-tesis/$(date +%Y%m%d-%H%M%S)
 T=$(mktemp -d ~/curso-tmp.XXXXXX) || exit
 trap 'rm -rf "$T"; echo "=== FIN"' EXIT
-PHP=$(command -v php)
+# PHP de la terminal con las extensiones que exige Moodle
+sirve() { "$@" -r 'exit(PHP_VERSION_ID >= 80200 && extension_loaded("sodium") && extension_loaded("mysqli") && extension_loaded("intl") && extension_loaded("zip") && extension_loaded("gd") ? 0 : 1);' >/dev/null 2>&1; }
+P0=$(command -v php); V=$("$P0" -r 'echo PHP_MAJOR_VERSION, PHP_MINOR_VERSION;' 2>/dev/null); PHP=
+for b in "$P0" /opt/alt/php$V/usr/bin/php /opt/alt/php8[2-4]/usr/bin/php; do
+  [ -x "$b" ] || continue
+  so=$(ls "$("$b" -r 'echo ini_get("extension_dir");' 2>/dev/null)/sodium.so" 2>/dev/null)
+  if sirve "$b"; then PHP=$b
+  elif sirve "$b" -d extension=sodium; then PHP="$b -d extension=sodium"
+  elif [ -n "$so" ] && sirve "$b" -d "extension=$so"; then PHP="$b -d extension=$so"; fi
+  [ -n "$PHP" ] && break
+done
+if [ -z "$PHP" ]; then
+  echo "=== FALTA LA EXTENSION SODIUM: no se instalo nada"; echo "PHP de la terminal: $P0 $V"; ls -d /opt/alt/php8*/usr/bin/php 2>/dev/null
+  find /opt/alt /usr/lib64 /usr/local/lib -name 'sodium*.so' 2>/dev/null | head; php -m 2>/dev/null | tr '\n' ' '; echo; exit
+fi
+echo "PHP: $PHP"
+php() { command $PHP "$@"; }
 umask 077; mkdir -p "$R"; umask 022; cd "$T" || exit
 cat > sumas.txt <<'SUMAS'
 d5595120760592ed2ca11d375c96c42fdaaeddb65891605671dca6fd4770cae3  alta-curso.txt
@@ -23,8 +40,8 @@ de6719a405458280eb63c058e11c66cf59eecbc67de736f401936748cd9aa2fa  modulo-1.mp4
 646560fa7f13657b9ebc836ab5382ed84c8132ac266f58dca641bdbacb1ac67e  modulo-1.vtt
 b7207e96daa03bfcde2a702bd8a40548a33d86bc3caef60a4c3e9eb8e8500878  modulo-2.mp4
 3c221489a42358081cb2b4d098438059cea39067765988c0beda3959d4388de9  modulo-2.vtt
-78f10363d24524de00bdd83b4f7c8842e83e3378cb9a5172a77f279f6a733403  paquete-1.enc
-e9d150258886e6ac2c7b2f487783fbde52b7e227e5b0c77d3e703ee90ba65610  paquete-2.enc
+fd10bb1bc9ac5123b0a17841e8a50d204ff7399c9ef206aabfa12187119828f6  paquete-1.enc
+d31e387f6de728ed7c57248078df7a9369de7fe66a67236a437285aeb8e79f8d  paquete-2.enc
 3ef70a5bfada3de21067eb282c016b134686f8939bade079278318fc5cb46cb5  plantilla-articulo-eucken.docx
 887bd935367158dcc9b035fafb7265a59377ceee724c4be0601a340904007b4c  portada.php
 1c0d4672687425b1d049fd8c80f3349f4bdb3c337638f408f4befff807a72efe  portada2.php
@@ -93,7 +110,7 @@ L="*/5 * * * * $PHP $M/admin/cli/cron.php --keep-alive=0 >/dev/null 2>&1"
 if crontab -l 2>/dev/null | grep -qF "$M/admin/cli/cron.php"; then echo "Ya estaban programadas"
 elif command -v crontab >/dev/null && { crontab -l 2>/dev/null; echo "$L"; } | crontab - 2>/dev/null && crontab -l 2>/dev/null | grep -qF "$M/admin/cli/cron.php"; then echo "Programadas cada 5 minutos"
 else echo "FALTA UN PASO: el hosting no deja programarlas desde aqui. Comando para hPanel, cada 5 minutos:"; echo "$PHP $M/admin/cli/cron.php --keep-alive=0"; fi
-timeout 240 php -d memory_limit=512M "$M/admin/cli/cron.php" --keep-alive=0 > "$T/cron.log" 2>&1; k=$?
+timeout 240 $PHP -d memory_limit=512M "$M/admin/cli/cron.php" --keep-alive=0 > "$T/cron.log" 2>&1; k=$?
 echo "Prueba: codigo $k | tareas con error: $(grep -ciE 'task failed' "$T/cron.log")"
 echo "campus: $(curl -sL -o /dev/null -A 'Mozilla/5.0' --max-time 30 -w '%{http_code}' https://capacitacioneseucken.revistaeucken.com/)"
 echo "Respaldo en $R"

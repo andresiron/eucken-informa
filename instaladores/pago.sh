@@ -25,7 +25,7 @@ fi
 echo "PHP: $PHP"
 php() { command $PHP "$@"; }
 umask 077; mkdir -p "$R"; umask 022; cd "$T" || exit
-curl -fsSL --max-time 300 -o pago.tgz "$B/pago.tgz" && echo "7de04da4ca5694684850844afba975798939988ba7178c31c57358ffc6f40e53  pago.tgz" | sha256sum -c --quiet && tar xzf pago.tgz || { echo "La descarga no coincide: no se cambio nada"; exit; }
+curl -fsSL --max-time 300 -o pago.tgz "$B/pago.tgz" && echo "e7907a841ebb509a0251be80e01072c4b1514fed81e1dd85e2a8bff9287725a5  pago.tgz" | sha256sum -c --quiet && tar xzf pago.tgz || { echo "La descarga no coincide: no se cambio nada"; exit; }
 [ -d "$M/public/local" ] && [ -f "$E/cursos/redaccion-articulos-cientificos.php" ] || { echo "No se encontro el campus o la pagina de venta: no se cambio nada"; exit; }
 echo "=== RESPALDO"
 cat > cred.php <<'PHP'

@@ -18,7 +18,7 @@ global $DB, $USER;
 const CORTO = 'ART-CIENTIFICO';
 $D = json_decode(file_get_contents(__DIR__ . '/contenido.json'), true);
 if (!$D) { echo "No se pudo leer el contenido\n"; exit(1); }
-foreach (count($D['secciones']) > 10 ? ['fondo-certificado-3.png'] : [] as $f) if (!is_file("$mat/$f")) { echo "Falta el archivo $f\n"; exit(1); }
+foreach (count($D['secciones']) > 10 ? ['fondo-certificado-4.png'] : [] as $f) if (!is_file("$mat/$f")) { echo "Falta el archivo $f\n"; exit(1); }
 foreach ($D['secciones'] as $s) foreach ($s['actividades'] as $a) foreach ($a['archivos'] ?? [] as $f) if (!is_file("$mat/$f")) { echo "Falta el archivo $f\n"; exit(1); }
 set_config('enablecompletion', 1);
 set_debugging(DEBUG_NORMAL, false);
@@ -26,8 +26,11 @@ set_debugging(DEBUG_NORMAL, false);
 $curso = $DB->get_record('course', ['shortname' => CORTO]); $nuevo = !$curso; $creados = [];
 if ($nuevo) {
     $cat = $DB->get_field('course_categories', 'id', ['idnumber' => 'eucken-cursos']) ?: core_course_category::create(['name' => 'Cursos Eucken', 'idnumber' => 'eucken-cursos', 'parent' => 0])->id;
-    $curso = create_course((object)['category' => $cat, 'fullname' => 'Del problema al artículo científico', 'shortname' => CORTO, 'summary' => $D['resumen'], 'summaryformat' => FORMAT_HTML, 'format' => 'topics', 'numsections' => count($D['secciones']) - 1, 'enablecompletion' => 1, 'visible' => 0, 'lang' => '', 'startdate' => usergetmidnight(time()), 'enddate' => 0, 'showgrades' => 1, 'newsitems' => 0]);
-} else echo "El curso ya existe: se agrega solo lo que falta\n";
+    $curso = create_course((object)['category' => $cat, 'fullname' => 'Redacción de artículos científicos: taller práctico en línea', 'shortname' => CORTO, 'summary' => $D['resumen'], 'summaryformat' => FORMAT_HTML, 'format' => 'topics', 'numsections' => count($D['secciones']) - 1, 'enablecompletion' => 1, 'visible' => 0, 'lang' => '', 'startdate' => usergetmidnight(time()), 'enddate' => 0, 'showgrades' => 1, 'newsitems' => 0]);
+} else {
+    echo "El curso ya existe: se agrega solo lo que falta\n";
+    if ($curso->fullname === 'Del problema al artículo científico') { update_course((object)['id' => $curso->id, 'fullname' => 'Redacción de artículos científicos: taller práctico en línea']); $curso = get_course($curso->id); echo "Nombre nuevo: $curso->fullname\n"; }
+}
 course_create_sections_if_missing($curso, array_keys($D['secciones']));
 
 $crear = function (string $tipo, int $sec, string $nombre, array $mas) use ($curso, $DB, &$creados) {

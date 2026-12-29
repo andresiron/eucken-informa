@@ -50,7 +50,7 @@ h2,h3,h4,h5,.sectionname,.sectionname a{color:#12384d !important}
 .courseindex .courseindex-item.pageitem a{color:#12384d !important}
 #region-main table.table thead th{background:#12384d;color:#fff}
 .alert-info{background:#edf8fc;border:0;border-left:6px solid #08bfe8;color:#12384d;border-radius:0}
-#topofscroll::after,#page.drawers:not(#topofscroll)::after{content:"www.revistaeucken.com";display:block;margin:28px -0.5rem 0;padding:14px;background:#12384d;color:#fff;text-align:center;font-size:14px}
+#topofscroll.main-inner::after{content:"www.revistaeucken.com";display:block;margin:28px 0 0;padding:14px;background:#12384d;color:#fff;text-align:center;font-size:14px}
 /* EUCKEN-ESTILO fin */
 SCSS
 cat > estilo.php <<'PHPC'

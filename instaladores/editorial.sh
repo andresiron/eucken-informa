@@ -8,8 +8,9 @@ trap 'rm -rf "$T"; echo "=== FIN"' EXIT
 echo "=== EDITORIAL EUCKEN"
 wp() { command wp "$@" --allow-root --skip-plugins --skip-themes 2>/dev/null; }
 E=
-while IFS= read -r c; do d=$(dirname "$c"); u=$(cd "$d" && wp option get home); case "$u" in *"//$H"|*"//$H/") E=$d; break;; esac; done < <(find $W -maxdepth 5 -name wp-config.php -not -path '*/wp-content/*' 2>/dev/null)
-[ -n "$E" ] || { echo "No se encontro el WordPress de $H: no se cambio nada"; exit; }
+find $W -maxdepth 5 -name wp-config.php -not -path '*/wp-content/*' 2>/dev/null > "$T/sitios.txt"
+for c in $(tr ' ' '?' < "$T/sitios.txt"); do d=$(dirname "$c"); u=$(cd "$d" && wp option get home < /dev/null); case "$u" in *"//$H"|*"//$H/") E=$d; break;; esac; done
+[ -n "$E" ] || { echo "No se encontro el WordPress de $H: no se cambio nada. Sitios vistos: $(wc -l < "$T/sitios.txt")"; sed "s#^$HOME/##" "$T/sitios.txt"; exit; }
 echo "sitio: ${E#$HOME/} | WordPress $(cd "$E" && wp core version)"
 P=$E/wp-content/mu-plugins/eucken-editorial.php; C=$E/wp-content/eucken-editorial
 limpia() { (cd "$E" && wp transient delete eucken_libros; wp cache flush; command wp litespeed-purge all --allow-root) >/dev/null 2>&1; }

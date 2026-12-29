@@ -25,7 +25,7 @@ php() { command $PHP "$@"; }
 ( umask 077; mkdir -p "$R" ); cd "$T" || exit
 cat > sumas.txt <<'SUMAS'
 8f248477e0e6454d4a147385db1dcae76f68b3b017112a4fd6e5f8c2bd8ec0b3  portada-articulos.png
-1f16e071daafd0cfab3ae41c996e7cbf3191d3b118c01d4e605e23226f70acc0  portada-contabilidad.png
+430a07356204eacb456b6f9b26e0dbccd5901761b7fd91a0aaa6f8296ccedccb  portada-contabilidad.png
 SUMAS
 for f in portada-articulos.png portada-contabilidad.png; do curl -fsSL --retry 2 --max-time 120 -o $f "$B/$f"; done
 sha256sum -c --quiet sumas.txt 2>/dev/null || { echo "La descarga no coincide: no se cambio nada"; exit; }

@@ -10,7 +10,7 @@ echo "=== EUCKEN PARTNERS ($que) $(date '+%F %T') ==="
 mkdir -p "$R" && cp -p "$P/index.php" "$R/index.php" || { echo "ERROR: no se pudo respaldar. No se cambio nada."; exit 1; }
 [ -d "$A/portada" ] && cp -rp "$A/portada" "$R/portada"
 if [ "$que" = poner ]; then
-  curl -fsSL -o "$T/p.tgz" "$B/partners.tgz" && (cd "$T" && echo "efa3a349642c1ff0840ccfe925b07eb1f6ed9ad5308cce92913be14a41362135  p.tgz" | sha256sum -c) || { echo "ERROR: la descarga no coincide. No se cambio nada."; exit 1; }
+  curl -fsSL -o "$T/p.tgz" "$B/partners.tgz" && (cd "$T" && echo "9cd48a70a42cd7cc0f8c8ab775c18e707da37aa875139031ee69ff936fa73fad  p.tgz" | sha256sum -c) || { echo "ERROR: la descarga no coincide. No se cambio nada."; exit 1; }
   mkdir -p "$T/n" && tar -xzf "$T/p.tgz" -C "$T/n" && php -l "$T/n/portada.php" >/dev/null || { echo "ERROR en el paquete. No se cambio nada."; exit 1; }
 fi
 cat > "$T/e.php" <<'X'

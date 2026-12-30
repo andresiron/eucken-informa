@@ -7,7 +7,7 @@ B=${B:-https://raw.githubusercontent.com/andresiron/eucken-informa/$c/curso}
 R=$HOME/respaldos-tesis/$(date +%Y%m%d-%H%M%S)-menu; T=$(mktemp -d); trap 'rm -rf "$T"; echo "=== FIN"' EXIT
 echo "=== MENU DE LA REVISTA ($que) $(date '+%F %T') ==="
 [ -f "$P/config.inc.php" ] || { echo "ERROR: no se encontro la revista. No se cambio nada."; exit 1; }
-curl -fsSL --max-time 60 -o "$T/m.tgz" "$B/revista-menu.tgz" && (cd "$T" && echo "1a6b849ce0d701bbb28a8c39f0a8484d0b915f794eb87ce51d9dfb690492271e  m.tgz" | sha256sum -c && tar -xzf m.tgz) || { echo "ERROR: la descarga no coincide. No se cambio nada."; exit 1; }
+curl -fsSL --max-time 60 -o "$T/m.tgz" "$B/revista-menu.tgz" && (cd "$T" && echo "215bb8c9a8deaeda68a66ed645b03c05f5b1ada1ee549545b50a904fb713f2d9  m.tgz" | sha256sum -c && tar -xzf m.tgz) || { echo "ERROR: la descarga no coincide. No se cambio nada."; exit 1; }
 (umask 077; mkdir -p "$R"); K=$P/config.inc.php
 limpia() { find "$P/cache" -maxdepth 1 -type f \( -name 'fc-navigationMenu*' -o -name 'wc-*' \) -delete 2>/dev/null; }
 php "$T/menu.php" "$K" "$R/menu.json" "$que" || { echo "No se cambio nada."; exit 1; }

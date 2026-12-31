@@ -19,7 +19,7 @@ if [ "$2" = quitar ]; then
   [ -f "$P" ] && cp "$P" "$R/" && rm -f "$P"; limpia; echo "Se volvio a la portada anterior"; exit
 fi
 [ "$2" = poner ] || { echo "Falta decir poner o quitar"; exit; }
-cd "$T" && curl -fsSL --retry 2 --max-time 120 -o e.tgz "$B/contadores-portada.tgz" && echo "f5344ab78bf67171d67ac9b691c48282ac77e5654956b4aa4be8d63a53c1aff0  e.tgz" | sha256sum -c --quiet && mkdir n && tar xzf e.tgz -C n || { echo "La descarga no coincide: no se cambio nada"; exit; }
+cd "$T" && curl -fsSL --retry 2 --max-time 120 -o e.tgz "$B/contadores-portada.tgz" && echo "beddfdada2d77c942a4c3a3fd2462206f5570608a2242b7cc98bc47dc0c5511b  e.tgz" | sha256sum -c --quiet && mkdir n && tar xzf e.tgz -C n || { echo "La descarga no coincide: no se cambio nada"; exit; }
 php -l n/eucken-contadores-portada.php >/dev/null 2>&1 || { echo "El archivo no paso la revision: no se cambio nada"; exit; }
 curl -sL -A "Mozilla/5.0" --max-time 60 -o "$R/portada-anterior.html" "${U:-https://$H}/"
 echo "la portada anterior tenia: Analytics $(grep -oE 'G-[A-Z0-9]{6,}' "$R/portada-anterior.html" | sort -u | wc -l) | AdSense $(grep -oE 'ca-pub-[0-9]+' "$R/portada-anterior.html" | sort -u | wc -l) | anuncios $(grep -c adsbygoogle "$R/portada-anterior.html") | aviso de cookies: $(grep -oiE '(id|class)="[^"]*(cookie|consent)[^"]*"' "$R/portada-anterior.html" | sort -u | head -3 | tr "\n" " ")"

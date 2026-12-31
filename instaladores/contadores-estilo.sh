@@ -12,7 +12,7 @@ baja() { curl -sL -A "Mozilla/5.0" --max-time 60 -o "$T/$2" -w '%{http_code}' "$
 mkdir -p "$R"; [ -f "$P" ] && cp "$P" "$R/"; [ -d "$C" ] && cp -r "$C" "$R/carpeta-anterior"
 if [ "$2" = quitar ]; then rm -f "$P"; rm -rf "$C"; limpia; echo "RESULTADO: se volvio al diseno anterior. Respaldo en $R"; exit; fi
 [ "$2" = poner ] || { echo "Falta decir poner o quitar"; exit; }
-( cd "$T" && curl -fsSL --retry 2 --max-time 120 -o e.tgz "$B/contadores-estilo.tgz" && echo "419520a6cd9829c8dae050c27bf9cf68102e017c66fad6407306bb7ac5b13aa9  e.tgz" | sha256sum -c --quiet && mkdir n && tar xzf e.tgz -C n ) || { echo "RESULTADO: la descarga no coincide y no se cambio nada"; exit; }
+( cd "$T" && curl -fsSL --retry 2 --max-time 120 -o e.tgz "$B/contadores-estilo.tgz" && echo "8acaae9ff631399c1dc954ec66c35f00834e540d9c870baa53aaaf4a67338ad5  e.tgz" | sha256sum -c --quiet && mkdir n && tar xzf e.tgz -C n ) || { echo "RESULTADO: la descarga no coincide y no se cambio nada"; exit; }
 php -l "$T/n/eucken-contadores-estilo.php" >/dev/null 2>&1 || { echo "RESULTADO: el archivo no paso la revision y no se cambio nada"; exit; }
 mkdir -p "$C" "$(dirname "$P")" && cp "$T/n/f/"* "$C/" && cp "$T/n/eucken-contadores-estilo.php" "$P" && chmod 755 "$C" && chmod 644 "$C"/* "$P"
 limpia; sleep 2; mal=0; n=0; ig=0
